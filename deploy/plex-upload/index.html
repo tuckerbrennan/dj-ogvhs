@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upload to Plex · DJ OGVHS</title>
+<style>
+  :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; }
+  body { margin: 0; background: #101010; color: #f7f7f4; }
+  main { max-width: 36rem; margin: 10vh auto; padding: 1.5rem; }
+  a { color: #d5ff42; }
+  h1 { font-size: clamp(2rem, 8vw, 3.3rem); margin-bottom: .5rem; }
+  form { display: grid; gap: .8rem; margin-top: 1.8rem; }
+  input, button { font: inherit; }
+  input { max-width: 100%; }
+  button { justify-self: start; background: #d5ff42; color: #101010; border: 0; border-radius: .25rem; padding: .65rem 1.4rem; font-weight: 700; }
+  progress { width: 100%; accent-color: #d5ff42; }
+</style>
+</head>
+<body>
+<main>
+  <a href="https://ogvhs.com/">DJ OGVHS</a>
+  <h1>Upload to Plex</h1>
+  <form>
+    <label for="media">Media file</label>
+    <input id="media" type="file" required>
+    <button type="submit">Upload</button>
+    <progress aria-label="Upload progress" max="100" value="0" hidden></progress>
+    <div role="status"></div>
+  </form>
+</main>
+<script>
+  const form = document.querySelector('form');
+  const input = document.querySelector('input');
+  const button = document.querySelector('button');
+  const progress = document.querySelector('progress');
+  const status = document.querySelector('[role="status"]');
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const file = input.files[0];
+    if (!file) return;
+
+    const request = new XMLHttpRequest();
+    request.open('POST', '/');
+    request.setRequestHeader('X-Upload-Filename', encodeURIComponent(file.name));
+    input.disabled = button.disabled = true;
+    progress.value = 0;
+    progress.hidden = false;
+    status.textContent = 'Uploading…';
+
+    request.upload.addEventListener('progress', (event) => {
+      if (event.lengthComputable) progress.value = event.loaded / event.total * 100;
+    });
+    request.addEventListener('load', () => {
+      if (request.status === 201) {
+        status.textContent = 'Upload complete.';
+        form.reset();
+      } else {
+        status.textContent = [400, 409, 413].includes(request.status)
+          ? request.responseText.trim()
+          : 'Upload failed. Check your access and try again.';
+      }
+    });
+    request.addEventListener('error', () => {
+      status.textContent = 'Upload connection lost. Check your connection and try again.';
+    });
+    request.addEventListener('loadend', () => {
+      input.disabled = button.disabled = false;
+      progress.hidden = true;
+    });
+    request.send(file);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+upload.ogvhs.com {
+	basic_auth {
+		import /etc/caddy/plex-upload-users
+	}
+	reverse_proxy 127.0.0.1:9080 {
+		header_up -Authorization
+	}
+}

@@ -1,0 +1,15 @@
+[Unit]
+Description=OGVHS Plex uploader
+After=network.target
+
+[Service]
+User=plex-upload
+EnvironmentFile=/etc/plex-upload.conf
+ExecStart=/usr/local/bin/plex-upload
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

@@ -1,4 +1,7 @@
-# AWS audience measurement
+# Audience measurement
+
+Dec 2026: Google Analytics 4 (G-5PPHF63XZ2, the same property as mixes.ogvhs.com) is loaded again from src/analytics-ga.mjs alongside RUM, gated by the same decline preference and GPC. Legacy Google cookies are cleared only when analytics is declined.
+
 
 The listener uses CloudWatch RUM in us-east-2, replacing GTM-W7R6GVRK / GA4 G-5PPHF63XZ2. The existing local decline preference and GPC prevent configuration fetching, AWS client loading, guest authorization and event dispatch. The footer can disable analytics; no initial banner is introduced.
 

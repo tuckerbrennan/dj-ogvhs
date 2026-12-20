@@ -1,4 +1,5 @@
-// AWS audience measurement. Existing decline choices and GPC remain authoritative.
+// Audience measurement (Google Analytics 4 + AWS RUM). Existing decline choices and GPC remain authoritative.
+import { loadGoogleAnalytics } from './analytics-ga.mjs';
 import { CHOICE_KEY, analyticsBlocked, pageId, sourceDomain, linkMeasurement } from './analytics-model.mjs';
 const CONFIG_URL = new URL('../public/analytics-config.json', import.meta.url);
 let rum;
@@ -24,7 +25,7 @@ function addControl() {
   const button = document.createElement('button');
   button.type = 'button'; button.id = 'djogvhs-analytics-settings'; button.className = 'analytics-preferences';
   button.textContent = blocked() ? 'Enable analytics' : 'Disable analytics';
-  button.setAttribute('aria-label', blocked() ? 'Enable optional AWS analytics' : 'Disable AWS analytics');
+  button.setAttribute('aria-label', blocked() ? 'Enable optional analytics' : 'Disable analytics');
   if (navigator.globalPrivacyControl === true) {
     button.textContent = 'Analytics blocked by browser'; button.disabled = true;
     button.title = 'Your browser has sent a Global Privacy Control signal.';
@@ -94,8 +95,8 @@ function measure() {
 }
 async function init() {
   addControl();
-  clearLegacyCookies();
-  if (blocked()) return;
+  if (blocked()) { clearLegacyCookies(); return; }
+  try { loadGoogleAnalytics(); } catch { /* Measurement is optional. */ }
   try {
     const response = await fetch(CONFIG_URL, {cache:'no-store'});
     if (!response.ok) return;

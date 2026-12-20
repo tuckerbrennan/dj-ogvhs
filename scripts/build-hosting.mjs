@@ -8,6 +8,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const output = join(root, "dist");
 const pages = ["index.html", "about.html", "mixes.html", "mix.html", "thanks.html", "privacy.html"];
 const directories = ["src", "public"];
+const rootFiles = ["robots.txt", "sitemap.xml"];
 
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
@@ -16,6 +17,7 @@ for (const page of pages) {
   await stat(join(root, page)); // fail the build if a required page is absent
   await cp(join(root, page), join(output, page));
 }
+for (const file of rootFiles) await cp(join(root, file), join(output, file));
 for (const directory of directories) {
   await cp(join(root, directory), join(output, directory), { recursive: true });
 }
